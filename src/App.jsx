@@ -333,7 +333,7 @@ const LEADERSHIP = [
 
 const STATS = [
   { value: "4", label: "Achievements" },
-  { value: "14", label: "Certification" },
+  { value: "5", label: "Certification" },
   { value: "9", label: "Training" },
 ];
 
