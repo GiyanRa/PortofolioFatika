@@ -333,8 +333,8 @@ const LEADERSHIP = [
 
 const STATS = [
   { value: "4", label: "Achievements" },
-  { value: "1", label: "Certification" },
-  { value: "7", label: "Training" },
+  { value: "14", label: "Certification" },
+  { value: "9", label: "Training" },
 ];
 
 function NavBar() {
