@@ -1,11 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 const photo1 = "/main.jpg";
 const photo2 = "/about-1.jpg";
 const photo3 = "/about-2.jpg";
 const photo4 = "/about-3.jpg";
 
-const C_SAGE = "#2A835F";
-const C_SAGE_DARK = "#1E6047";
+const C_SAGE = "#5E3122";
+const C_SAGE_DARK = "#000000ff";
 const C_NAVY = "#12281E";
 const C_CREAM = "#F8EDE3";
 const C_GOLD = "#C49040";
@@ -150,10 +150,45 @@ const SKILL_GROUPS = [
 
 const CERTS = [
   {
+    name: "The Supervision Development of Occupational Safety and Health Norms",
+    issuer: "PT. Garuda Systrain Interindo",
+    year: "2026",
+    tag: "Competency",
+    file: "/AK3U.pdf",
+  },
+  {
+    name: "Training of Emergency Response Plan",
+    issuer: "PT. Garuda Systrain Interindo",
+    year: "2026",
+    tag: "Competency",
+    file: "/Emergency.pdf",
+  },
+  {
+    name: "Training of Basic Fire Fighting",
+    issuer: "PT. Garuda Systrain Interindo",
+    year: "2026",
+    tag: "Competency",
+    file: "/Fire Fighting.pdf",
+  },
+  {
+    name: "Training of Basic First Aid",
+    issuer: "PT. Garuda Systrain Interindo",
+    year: "2026",
+    tag: "Competency",
+    file: "/First Aid.pdf",
+  },
+  {
+    name: "VISUAL CONTENT FOR SOCIAL MEDIA MARKETING",
+    issuer: "LPK BIMA EDUCATION CENTER",
+    year: "2026",
+    tag: "Competency",
+    file: "/LPK.pdf",
+  },
+  {
     name: "Competency Education & Training: General Occupational Safety and Health Expert",
     issuer: "Nagan Training",
     year: "2025",
-    tag: "Competency",
+    tag: "Training",
     file: "/Nagan Training.pdf",
   },
   {
@@ -203,10 +238,10 @@ const CERTS = [
     tag: "Training",
   },
   {
-    name: "Mini Course: Intro to Digital Marketing",
+    name: "Intro to Digital Marketing",
     issuer: "RevoU",
     year: "2023",
-    tag: "Mini Course",
+    tag: "Training",
     file: "/RevoU.pdf",
   },
 ];
@@ -385,7 +420,7 @@ function NavBar() {
 
 function Hero() {
   return (
-    <section id="profil" className="relative min-h-screen flex flex-col md:flex-row md:items-center overflow-hidden md:bg-[#F8EDE3] bg-[#0A0708]">
+    <section id="profil" className="relative min-h-screen flex flex-col md:flex-row md:items-center overflow-hidden md:bg-[#F7EAE0] bg-[#0A0708]">
       <div className="absolute right-0 top-0 h-full w-1/2 rounded-l-[80px] hidden md:block" style={{ background: C_SAGE }} />
       <div className="absolute right-[18%] top-1/2 -translate-y-1/2 w-[420px] h-[420px] rounded-full border-[32px] hidden md:block"
         style={{ borderColor: "rgba(242,250,246,0.18)" }} />
@@ -1101,75 +1136,154 @@ function Achievements() {
   );
 }
 
+function tagStyle(tag) {
+  if (tag === "Competency") return { background: "rgba(196,144,64,0.18)", color: C_GOLD };
+  if (tag === "Training") return { background: `rgba(${C_SAGE_RGB},0.14)`, color: C_SAGE };
+  return { background: `rgba(${C_NAVY_RGB},0.10)`, color: C_NAVY }; // Mini Course dan tag lain
+}
+
 function Certifications() {
   const [selectedCert, setSelectedCert] = useState(null);
+  const [filter, setFilter] = useState("All");
+
+  // Filter dibuat dari data, jadi tag baru otomatis muncul
+  const tags = useMemo(() => ["All", ...new Set(CERTS.map((c) => c.tag))], []);
+  const countOf = (t) => (t === "All" ? CERTS.length : CERTS.filter((c) => c.tag === t).length);
+
+  // Kelompokkan per tahun, tahun terbaru di atas
+  const groups = useMemo(() => {
+    const visible = CERTS.filter((c) => filter === "All" || c.tag === filter);
+    const byYear = visible.reduce((acc, c) => {
+      acc[c.year] = acc[c.year] || [];
+      acc[c.year].push(c);
+      return acc;
+    }, {});
+    return Object.keys(byYear)
+      .sort((a, b) => Number(b) - Number(a))
+      .map((year) => ({ year, items: byYear[year] }));
+  }, [filter]);
+
+  // Tutup modal dengan tombol Esc
+  useEffect(() => {
+    if (!selectedCert) return;
+    const onKey = (e) => e.key === "Escape" && setSelectedCert(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedCert]);
 
   return (
-    <section id="sertifikasi" className="py-24 relative" style={{ background: C_SAGE }}>
+    <section id="sertifikasi" className="pt-24 pb-32 relative" style={{ background: C_SAGE }}>
       <div className="max-w-6xl mx-auto px-6">
-        <div className="text-center mb-14">
-          <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: "rgba(242,250,246,0.7)" }}>Licenses & Certificates</span>
-          <h2 className="font-display text-4xl mt-1" style={{ color: C_WHITE_SOFT }}>Certifications & Training</h2>
-          <div className="flex justify-center mt-3 gap-2">
-            <div className="h-0.5 w-10" style={{ background: C_GOLD_LIGHT }} />
-            <div className="h-0.5 w-3" style={{ background: "rgba(232,185,106,0.4)" }} />
-          </div>
-        </div>
+        <div className="grid lg:grid-cols-[300px_1fr] gap-10 lg:gap-14 items-start">
+          {/* Kolom kiri: judul, total, filter */}
+          <aside className="lg:sticky lg:top-28">
+            <h2 className="font-display text-4xl leading-tight" style={{ color: C_WHITE_SOFT }}>
+              Certifications & Training
+            </h2>
+            <div className="flex gap-2 mt-4" aria-hidden="true">
+              <div className="h-0.5 w-10" style={{ background: C_GOLD_LIGHT }} />
+              <div className="h-0.5 w-3" style={{ background: "rgba(232,185,106,0.4)" }} />
+            </div>
 
-        <div className="grid md:grid-cols-3 gap-5">
-          {CERTS.map((c, i) => (
-            <div key={c.name}
-              className="group rounded-3xl p-6 flex flex-col gap-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl cursor-default"
-              style={{
-                background: i % 2 === 0 ? C_CREAM : C_NAVY,
-                boxShadow: `0 4px 20px rgba(${C_NAVY_RGB},0.2)`,
-              }}>
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xs font-bold"
-                style={{ background: i % 2 === 0 ? `rgba(${C_SAGE_RGB},0.15)` : `rgba(${C_SAGE_RGB},0.3)`, color: i % 2 === 0 ? C_SAGE : C_WHITE_SOFT }}>
-                {String(i + 1).padStart(2, "0")}
-              </div>
-              <div className="flex-1">
-                <h3 className="font-semibold text-base leading-snug mb-1"
-                  style={{ color: i % 2 === 0 ? C_NAVY : C_WHITE_SOFT }}>
-                  {c.name}
-                </h3>
-                <p className="text-sm" style={{ color: i % 2 === 0 ? `rgba(${C_NAVY_RGB},0.68)` : "rgba(242,250,246,0.72)" }}>
-                  {c.issuer}
-                </p>
-              </div>
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <span className="text-xs font-semibold px-3 py-1 rounded-full"
-                  style={{
-                    background: i % 2 === 0 ? `rgba(${C_SAGE_RGB},0.12)` : `rgba(${C_SAGE_RGB},0.35)`,
-                    color: i % 2 === 0 ? C_SAGE : C_WHITE_SOFT,
-                  }}>
-                  {c.year}
-                </span>
-                <div className="flex items-center gap-2">
-                  {c.file && (
-                    <button
-                      onClick={() => setSelectedCert(c)}
-                      className="text-xs font-semibold px-3 py-1 rounded-full hover:scale-105 transition-transform flex items-center gap-1 shadow-sm"
-                      style={{
-                        background: i % 2 === 0 ? C_NAVY : C_CREAM,
-                        color: i % 2 === 0 ? C_WHITE_SOFT : C_NAVY,
-                      }}
-                    >
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
-                      View
-                    </button>
-                  )}
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-full"
+            <p className="font-display text-6xl leading-none mt-8" style={{ color: C_WHITE_SOFT }}>
+              {CERTS.length}
+            </p>
+            <p className="text-sm mt-2" style={{ color: "rgba(242,250,246,0.75)" }}>
+              certificates, newest first
+            </p>
+
+            <div className="flex lg:flex-col gap-2 mt-7 overflow-x-auto lg:overflow-visible pb-1" role="group" aria-label="Filter by type">
+              {tags.map((t) => {
+                const active = filter === t;
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setFilter(t)}
+                    aria-pressed={active}
+                    className="flex items-center justify-between gap-4 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-medium border transition-colors"
                     style={{
-                      background: i % 2 === 0 ? "rgba(196,144,64,0.12)" : "rgba(232,185,106,0.18)",
-                      color: i % 2 === 0 ? C_GOLD : C_GOLD_LIGHT,
-                    }}>
-                    {c.tag}
+                      background: active ? C_WHITE_SOFT : "transparent",
+                      color: active ? C_SAGE : C_WHITE_SOFT,
+                      borderColor: active ? C_WHITE_SOFT : "rgba(242,250,246,0.38)",
+                    }}
+                  >
+                    {t}
+                    <span className="font-semibold opacity-80">{countOf(t)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
+
+          {/* Kolom kanan: daftar per tahun */}
+          <div
+            className="rounded-3xl px-5 sm:px-8 pt-3 pb-8"
+            style={{ background: C_CREAM, boxShadow: `0 4px 20px rgba(${C_NAVY_RGB},0.2)` }}
+          >
+            {groups.map(({ year, items }) => (
+              <div key={year} className="relative pl-8 mt-6">
+                {/* garis timeline */}
+                <span
+                  aria-hidden="true"
+                  className="absolute left-[5px] top-12 bottom-2 w-0.5"
+                  style={{ background: `rgba(${C_NAVY_RGB},0.12)` }}
+                />
+                <div className="flex items-baseline gap-3 -ml-8 mb-1">
+                  <h3 className="font-display text-3xl" style={{ color: C_NAVY }}>{year}</h3>
+                  <span className="text-xs" style={{ color: `rgba(${C_NAVY_RGB},0.6)` }}>
+                    {items.length} {items.length > 1 ? "certificates" : "certificate"}
                   </span>
                 </div>
+
+                <ul>
+                  {items.map((c) => (
+                    <li
+                      key={c.name}
+                      className="relative flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 py-4 px-3 -mx-3 rounded-xl transition-colors hover:bg-black/5"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="absolute -left-5 top-[22px] w-3 h-3 rounded-full"
+                        style={{ background: C_CREAM, border: `2px solid ${C_GOLD}` }}
+                      />
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-semibold text-base leading-snug" style={{ color: C_NAVY }}>
+                          {c.name}
+                        </h4>
+                        <p className="text-sm mt-0.5" style={{ color: `rgba(${C_NAVY_RGB},0.68)` }}>
+                          {c.issuer}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-3 sm:gap-4">
+                        <span
+                          className="text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap"
+                          style={tagStyle(c.tag)}
+                        >
+                          {c.tag}
+                        </span>
+                        {c.file ? (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedCert(c)}
+                            aria-label={`View certificate: ${c.name}`}
+                            className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-full sm:w-[92px] hover:scale-105 transition-transform shadow-sm"
+                            style={{ background: C_NAVY, color: C_WHITE_SOFT }}
+                          >
+                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                            View
+                          </button>
+                        ) : (
+                          <span className="hidden sm:block w-[92px]" aria-hidden="true" />
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
 
@@ -1179,16 +1293,25 @@ function Certifications() {
         </svg>
       </div>
 
+      {/* Modal pratinjau: sama seperti sebelumnya */}
       {selectedCert && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onClick={() => setSelectedCert(null)}>
-          <div className="relative w-full max-w-4xl h-[85vh] bg-black rounded-2xl overflow-hidden shadow-2xl border border-white/10 flex flex-col" onClick={e => e.stopPropagation()}>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedCert.name}
+          onClick={() => setSelectedCert(null)}
+        >
+          <div className="relative w-full max-w-4xl h-[85vh] bg-black rounded-2xl overflow-hidden shadow-2xl border border-white/10 flex flex-col" onClick={(e) => e.stopPropagation()}>
             <button
+              type="button"
               onClick={() => setSelectedCert(null)}
+              aria-label="Close preview"
               className="absolute top-4 right-4 z-10 w-10 h-10 flex items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/80 transition-colors shadow-lg"
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
-            <div className="w-full h-full overflow-y-auto bg-white rounded-2xl" style={{ WebkitOverflowScrolling: 'touch' }}>
+            <div className="w-full h-full overflow-y-auto bg-white rounded-2xl" style={{ WebkitOverflowScrolling: "touch" }}>
               {selectedCert.file ? (
                 <iframe
                   src={selectedCert.file}
@@ -1197,7 +1320,7 @@ function Certifications() {
                 />
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center text-black/50 p-6 text-center bg-black rounded-2xl">
-                  <svg className="w-16 h-16 mb-4 text-white/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                  <svg className="w-16 h-16 mb-4 text-white/50" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                   <p className="text-xl font-semibold text-white/80 mb-2">{selectedCert.name}</p>
                   <p className="text-sm font-medium text-white/50 mb-4">{selectedCert.issuer}</p>
                   <p className="text-lg text-white/50">Foto sertifikat akan ditambahkan nanti</p>
